@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Night Owl · Zippto</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f8;color:#182740;font:15px/1.45 "Segoe UI",system-ui,sans-serif}
+main,header>div{max-width:1240px;padding:0 4%;margin:auto}header{background:#12213c;color:white;padding:25px 0 28px}
+nav,.line{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+nav{font-weight:700}a{color:inherit;text-underline-offset:4px}nav a{font-size:13px;color:#c3d3eb;margin-left:16px}
+.logo{display:inline-block;background:#baf3cc;border-radius:50%;height:20px;width:20px;vertical-align:-5px;margin-right:9px;box-shadow:inset -6px 2px #12213c}
+h1{font-size:clamp(26px,4vw,42px);letter-spacing:-1.4px;margin:25px 0 0;line-height:1.16}
+header p{color:#c4d2ea;margin:8px 0 0}small,.sub,label{color:#53647e;font-size:13px}label{font-weight:600}
+.filters{display:grid;grid-template-columns:repeat(5,1fr) auto;gap:12px;align-items:end;margin:22px 0}
+select,input,button{font:inherit;border:1px solid #ccd6e2;padding:10px;color:#182740;border-radius:7px;background:white;min-width:0}
+select{display:block;width:100%;margin-top:6px;font-size:14px}button{cursor:pointer;font-size:14px;font-weight:600}
+button:hover{background:#e2ecff}button.primary{background:#21479a;color:white;border:0;padding:11px 17px}
+.metrics{display:grid;grid-template-columns:repeat(6,1fr);gap:9px}.box,.card{background:white;border:1px solid #dee4ec;border-radius:12px;padding:19px;min-width:0}
+.card{padding:16px 12px}.card b{display:block;font-size:clamp(19px,2vw,27px);letter-spacing:-.8px;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.neg{color:#b33a38}.pos{color:#007665}.grid{display:grid;grid-template-columns:1.35fr 1fr;gap:14px}
+.box,.grid{margin-top:15px}.grid .box{margin:0}h2{font-size:18px;letter-spacing:-.3px;margin:0 0 3px}
+p{margin:5px 0 10px}.wrap{overflow:auto}table{width:100%;text-align:right;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{white-space:nowrap;padding:9px 10px;border-bottom:1px solid #e6ebf0}th{font-size:12px;font-weight:600;color:#53647e;background:#f5f8fb}tr:last-child td{border-bottom:none}
+td:first-child,th:first-child{text-align:left}td button{padding:2px 0;background:none;border:none;color:#254c9b}
+#bridge div{display:flex;justify-content:space-between;border-bottom:1px solid #edf0f5;padding:6px 0;font-size:14px}
+#bridge div:last-child{border:0;font-weight:700}.bar{background:#e5f1ff;height:9px;border-radius:3px;overflow:hidden}
+.bar span{display:block;background:#4874ce;height:100%}.weekly{display:grid;grid-template-columns:40px auto 60px 83px;align-items:center;gap:10px;font-size:13px;text-align:right;margin-top:10px}
+.weekly button{font-size:13px;padding:2px;border:0;text-align:left;color:#254c9b}
+#ask{display:flex;gap:10px}input{flex:1}#reply{background:#f1f6fc;padding:13px;margin-top:12px;border-radius:7px;white-space:pre-wrap}
+footer{padding:20px 0 32px;color:#53647e;font-size:13px}details>summary{font-weight:650;cursor:pointer}
+@media(max-width:940px){.metrics{grid-template-columns:repeat(3,1fr)}.filters{grid-template-columns:repeat(3,1fr)}.grid{grid-template-columns:1fr}}
+@media(max-width:540px){.filters,.metrics{grid-template-columns:repeat(2,1fr)}.box{padding:13px}nav a{margin:0 12px 0 0}.weekly{gap:4px}main{padding:0 3%}}
+</style></head>
+<body><header><div><nav><span><i class="logo"></i>ZIPPTO &nbsp; / &nbsp; NIGHT OWL</span><span><a target="_blank" href="https://github.com/Sakshiiii00/zippto-night-owl/blob/main/Report.pdf">Report ↗</a><a target="_blank" href="https://github.com/Sakshiiii00/zippto-night-owl/blob/main/answers.md">12 answers + SQL ↗</a></span></nav>
+<h1>Are late-night orders paying off?</h1><p>28 Sep – 22 Nov 2026 &nbsp; · &nbsp; Delivered orders in IST &nbsp; · &nbsp; Night runs from midnight to 04:00</p></div></header>
+<main><section class="filters"><label>City<select id="city"></select></label><label>Store<select id="store"></select></label><label>Hour band<select id="band"></select></label><label>Week starting<select id="week"></select></label><label>Experiment group<select id="arm"></select></label><button id="reset">Reset</button></section>
+<section class="metrics" id="metrics" aria-live="polite"></section>
+<div class="grid"><section class="box"><h2>Weekly order volume</h2><p class="sub">Select a week to drill down. The right column shows margin per order.</p><div id="chart"></div></section>
+<section class="box"><h2>Contribution per order</h2><p class="sub">Goods earn 22% of discounted GMV. Refunds are shown separately.</p><div id="bridge"></div></section></div>
+<section class="box"><div class="line"><div><h2>Explore the breakdown</h2><p class="sub">Select a row to filter the entire dashboard.</p></div><div style="display:flex;gap:8px"><select aria-label="Breakdown" id="by" style="margin:0"><option value="city">City</option><option value="store_id">Store</option><option value="slot">Hour (IST)</option><option value="arm">Group</option></select><button id="export">CSV</button></div></div><div class="wrap" id="detail"></div></section>
+<section class="box"><h2>Ask the data</h2><p class="sub">This rule-based chat uses your filters. Try “Mumbai night margin”, “W3 control AOV”, “refund rate”, “forecast” or “lift”.</p><form id="ask"><input id="question" aria-label="Question" placeholder="How much did Hyderabad lose at night?" required maxlength="200"><button class="primary">Ask</button></form><div id="reply" aria-live="polite">Choose a metric or ask for a summary of the selection.</div></section>
+<details class="box"><summary>Experiment and four-week forecast · full pilot</summary><p>Across 42,000 assigned users, free delivery increased night orders per user by 14.85% (95% CI 10.09% to 19.83%). Conversion differed by 0.35 percentage points (−0.43 to +1.14). The volume lift fell from 36.57% in W1 to −0.03% in W8.</p><p>At the same store footprint, free delivery reduced variable night contribution by ₹12.48 per assigned user. With the current offer mix, the last-week baseline projects 3,538 night orders each week from 23 November through 20 December. Four one-step backtests gave a mean absolute error of 55 orders. A fee change would require a new forecast.</p></details>
+<footer>Repeat = customers with 2+ orders ÷ customers with 1+ in the selection. On time includes the promised minute. Store costs are allocated before filtering. Values in INR. L = lakh (100,000). <a href="https://github.com/Sakshiiii00/zippto-night-owl" target="_blank">Source and methods ↗</a></footer></main>
+<script>
+const data=/*DATA*/null;
+const $=id=>document.getElementById(id), all='All', rows=data.cells.map(r=>Object.fromEntries(data.cols.map((c,i)=>[c,r[i]])));
+const unique=(r,k)=>[...new Set(r.map(x=>x[k]))].sort(),cities=unique(rows,'city'),weeks=unique(rows,'wk'),arms=unique(rows,'arm'),hours=unique(rows,'slot');
+const dates=['28 Sep','5 Oct','12 Oct','19 Oct','26 Oct','2 Nov','9 Nov','16 Nov'];
+function options(id,vals){$(id).replaceChildren(...[all,...vals].map(v=>new Option(id==='week'&&v!==all?v+' · '+dates[+v[1]-1]:v,v)))}
+options('city',cities);options('week',weeks);options('arm',arms);options('band',['Night','Day',...hours]);
+function stores(){options('store',unique(rows.filter(x=>$('city').value===all||x.city===$('city').value),'store_id'))}
+function state(){return {city:$('city').value,store_id:$('store').value,wk:$('week').value,arm:$('arm').value,slot:$('band').value}}
+const match=(r,f)=>Object.keys(f).every(k=>f[k]===all||r[k]===f[k]||(k==='slot'&&f[k]===(parseInt(r.slot)<4?'Night':'Day')));
+const num=x=>x.toLocaleString('en-IN'),money=x=>(x<0?'−':'')+'₹'+Math.abs(x).toFixed(2),pct=x=>(100*x).toFixed(2)+'%',tone=x=>x<0?'neg':'pos';
+function summary(f,source=rows){
+ const a=source.filter(r=>match(r,f)),s={};for(const k of data.cols.slice(5))s[k]=a.reduce((v,r)=>v+r[k],0);
+ const [b,p]=data.buyers[[f.store_id===all?f.city:f.store_id,f.wk,f.arm,f.slot].join('|')]||[0,0];
+ return {...s,b,p,repeat:p/b,aov:s.gmv/s.n,margin:s.cm/s.n,time:s.ontime/s.n,refundRate:s.refund/s.gmv}
+}
+let csv=[];
+function render(){
+ const f=state(),a=rows.filter(r=>match(r,f)),s=summary(f,a),n=s.n;
+ const cards=[['Orders',num(n),num(s.b)+' buyers'],['GMV',s.gmv>=1e5?money(s.gmv/1e5)+'L':money(s.gmv),'Gross sales'],['AOV',money(s.aov),'GMV per order'],['Margin / order',money(s.margin),n&&s.margin<0?'Loss':'Contribution',tone(s.margin)],['Repeat rate',pct(s.repeat),num(s.p)+' repeaters'],['On time',pct(s.time),num(s.ontime)+' on time']];
+ $('metrics').innerHTML=cards.map(([k,v,note,cls])=>'<div class="card"><small>'+k+'</small><b class="'+(cls||'')+'">'+(n?v:'—')+'</b><small>'+(n?note:'No orders')+'</small></div>').join('');
+ const w=weeks.filter(i=>f.wk===all||f.wk===i).map(i=>[i,summary({...f,wk:i},a)]),max=Math.max(1,...w.map(x=>x[1].n));
+ $('chart').innerHTML=w.map(([i,t])=>'<div class="weekly"><button onclick="pick(\'wk\',\''+i+'\')">'+i+'</button><div class="bar"><span style="width:'+100*t.n/max+'%"></span></div><b>'+num(t.n)+'</b><b class="'+tone(t.margin)+'">'+(t.n?money(t.margin):'—')+'</b></div>').join('');
+ $('bridge').innerHTML=n?[['GMV',s.gmv],['Discount',-s.discount],['Goods margin at 22%',.22*(s.gmv-s.discount)],['Delivery fee',s.delivery_fee],['Net revenue',s.revenue],['Rider',-s.rider],['Packaging',-s.pack],['Night store',-s.fixed],['Contribution',s.cm]].map(([k,v])=>'<div>'+k+'<b>'+money(v/n)+'</b></div>').join(''):'No orders in selection';
+ const k=$('by').value,labels=['Segment','Orders','GMV','AOV','CM / order','Total CM','Repeat','On time','Refund %'];
+ csv=[labels];let table='<table><tr>'+labels.map(l=>'<th>'+l+'</th>').join('')+'</tr>';
+ for(const v of unique(a,k)){
+   const t=summary({...f,[k]:v},a);
+   const vals=[v,t.n,t.gmv,t.aov,t.margin,t.cm,t.repeat*100,t.time*100,t.refundRate*100];
+   csv.push(vals.map((x,j)=>j>1?x.toFixed(2):x));
+   table+='<tr><td><button onclick="pick(\''+k+'\',\''+v+'\')">'+v+' ›</button></td>'+[num(t.n),money(t.gmv),money(t.aov),money(t.margin),money(t.cm),pct(t.repeat),pct(t.time),pct(t.refundRate)].map((x,j)=>'<td class="'+([3,4].includes(j)?tone(t.cm):'')+'">'+x+'</td>').join('')+'</tr>'
+ }
+ $('detail').innerHTML=table+'</table>';
+}
+function pick(k,v){$(({store_id:'store',wk:'week',slot:'band'})[k]||k).value=v;if(k==='city'){stores();$('by').value='store_id'}render()}
+function reset(){for(const id of ['city','arm','week'])$(id).value=all;$('band').value='Night';$('by').value='city';stores();render()}
+$('reset').onclick=reset;document.querySelectorAll('select').forEach(e=>e.onchange=()=>{if(e.id==='city')stores();render()});
+$('export').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv.map(r=>r.join(',')).join('\n')],{type:'text/csv'}));a.download='zippto-breakdown.csv';a.click();URL.revokeObjectURL(a.href)};
+function answer(q){
+ q=q.toLowerCase();const f=state();
+ if(/forecast|predict/.test(q))return 'All cities · W9–12 · 3,538 night orders per week, 14,152 total at unchanged policy. Based on week eight.';
+ if(/lift|experiment|novelty/.test(q))return 'Full pilot · Free 0.746706 vs control 0.650129 night orders per assigned user. Lift +14.85% (95% CI +10.09% to +19.83%). Week eight lift −0.03%.';
+ if(!/gmv|revenue|sales|margin|profit|lose|loss|order|refund|aov|repeat|on.time|summary|buyers|contribution|cost/.test(q))return 'I can answer questions about orders, buyers, GMV, AOV, refunds, revenue, costs, margin, repeat, on-time delivery, lift and the forecast.';
+ const c=cities.find(v=>q.includes(v.toLowerCase()));if(c||q.includes('all cities')){f.city=c||all;f.store_id=all}
+ if(/night/.test(q))f.slot='Night';else if(/day/.test(q))f.slot='Day';else if(/all hours/.test(q))f.slot=all;
+ if(/free/.test(q))f.arm='Free delivery';else if(/control/.test(q))f.arm='Control';
+ let w=q.match(/\bw(?:eek)?\s*([1-8])\b/);if(w)f.wk='W'+w[1];
+ const s=summary(f),scope=Object.values(f).filter(x=>x!==all).join(' · ')||'Full pilot';
+ if(!s.n)return scope+' · No orders';
+ return scope+'\n'+num(s.n)+' orders from '+num(s.b)+' buyers · GMV '+money(s.gmv)+' · AOV '+money(s.aov)+' · CM '+money(s.cm)+' ('+money(s.margin)+'/order) · Revenue '+money(s.revenue)+' · Costs '+money(s.revenue-s.cm)+' · Repeat '+pct(s.repeat)+' · On time '+pct(s.time)+' · Refunds '+pct(s.refundRate)
+}
+$('ask').onsubmit=e=>{e.preventDefault();$('reply').textContent=answer($('question').value)};reset();
+</script></body></html>
